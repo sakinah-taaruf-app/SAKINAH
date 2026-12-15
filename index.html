@@ -125,7 +125,7 @@ function appointWali(id){if(!['accepted','ready'].includes(state.requests[id]))r
 function saveWali(id){const x=v6();x.wali=x.wali||{};x.wali[id]=document.getElementById('v6wali').value;save();modal.close();if(state.requests[id]==='accepted')advance(id,'ready');else chat(id)}
 const oldRequests=requests;requests=function(){oldRequests();for(const id of Object.keys(state.requests)){if(state.requests[id]==='accepted'){const b=main.querySelector(`button[onclick="advance(${id},'ready')"]`);if(b){b.textContent='Appoint wali / chaperone';b.onclick=()=>appointWali(+id)}}}};
 const oldAdvance6=advance;advance=function(id,s){if(s==='ready'&&!v6().wali?.[id]){appointWali(id);return}oldAdvance6(id,s);if(s==='accepted'&&modal.open){const b=modal.querySelector('button.primary');if(b){b.textContent='Appoint wali / chaperone';b.onclick=()=>{modal.close();appointWali(id)}}}};
-chat=function(id){if(state.requests[id]!=='ready'||state.blocked.includes(id)||!v6().identity||!v6().security)return;if(!v6().wali?.[id]){appointWali(id);return}const p=person(id),role=v6().wali[id];if(!state.chat[id])state.chat[id]=[{who:role+' (sample)',msg:'Assalamualaikum. Please keep this conversation respectful and focused on marriage.'}];main.innerHTML=`<button class="page-back" onclick="go('Requests')">← Requests</button><section class="card"><div class="row between"><h3>${esc(p.name)} · Taaruf conversation</h3><span class="pill">${esc(role)} present (sample)</span></div><p class="muted">Messages stay in this browser. Replies are scripted, not a real user. Do not share private information.</p><div id="chatlog" class="chatlog">${state.chat[id].map(m=>`<div class="bubble ${m.who==='You'?'me':''}"><b>${esc(m.who)}</b>${esc(m.msg)}</div>`).join('')}</div><form id="v6message"><label>Message</label><textarea id="v6text" rows="2" required maxlength="400" placeholder="Ask about marriage goals or values…"></textarea><button class="primary v6-wide">Send message</button></form><button class="secondary v6-wide" onclick="appointWali(${id})">Manage wali / chaperone</button><div class="row"><button class="secondary" onclick="report(${id})">Report</button><button class="danger" onclick="block(${id})">Block</button></div></section>`;document.getElementById('v6message').onsubmit=e=>{e.preventDefault();const t=document.getElementById('v6text').value.trim();if(!t)return;state.chat[id].push({who:'You',msg:t},{who:p.name+' (sample)',msg:'Thank you for sharing. I believe honest and respectful discussion is important when preparing for marriage.'});save();chat(id)};const l=document.getElementById('chatlog');l.scrollTop=l.scrollHeight};
+chat=function(id){if(state.requests[id]!=='ready'||state.blocked.includes(id)||!v6().identity||!v6().security)return;if(!v6().wali?.[id]){appointWali(id);return}const p=person(id),role=v6().wali[id];if(!state.chat[id])state.chat[id]=[{who:role+' (sample)',msg:'Assalamualaikum. Please keep this conversation respectful and focused on marriage.'}];main.innerHTML=`<button class="page-back" onclick="go('Requests')">← Requests</button><section class="card"><div class="row between"><h3>${esc(p.name)} · Taaruf conversation</h3><span class="pill">${esc(role)} present (sample)</span></div><p class="muted">Messages stay in this browser. Replies are scripted, not a real user. Do not share private information.</p><div id="chatlog" class="chatlog">${state.chat[id].map(m=>`<div class="bubble ${m.who==='You'?'me':''}"><b>${esc(m.who)}</b>${esc(m.msg)}</div>`).join('')}</div><form id="v6message"><label>Message</label><textarea id="v6text" rows="2" required maxlength="400" placeholder="Ask about marriage goals or values…"></textarea><button class="primary v6-wide">Send message</button></form><button class="secondary v6-wide" onclick="appointWali(${id})">Manage wali / chaperone</button><div class="row"><button class="secondary" onclick="report(${id})">Report</button><button class="danger" onclick="block(${id})">Block</button></div></section>`;document.getElementById('v6message').onsubmit=e=>{e.preventDefault();const t=document.getElementById('v6text').value.trim();if(!t)return;state.chat[id].push({who:'You',msg:t},{who:p.name+' (sample)',msg:sampleTaarufReply(t,p)});save();chat(id)};const l=document.getElementById('chatlog');l.scrollTop=l.scrollHeight};
 const oldHome6=home;home=function(){oldHome6();const e=document.createElement('section');e.className='section card';e.innerHTML=`<div class="row between"><h3>Your feedback matters</h3>${appIcon('requests',22)}</div><p class="muted">Help shape a safer, more useful Sakinah.</p><button class="secondary" onclick="feedback()">Suggest an improvement</button>`;main.append(e)};
 const priorDetail6=detail;detail=function(id){priorDetail6(id);const e=document.createElement('div');e.className='notice';e.innerHTML='Sample profile · identity, occupation and medical information are not independently verified. No private contact or health information is displayed.';modal.prepend(e)};
 
@@ -166,6 +166,59 @@ function drawerGo(p){closeSideMenu();go(p)}function drawerAction(fn){closeSideMe
 const beforeDrawerGo=go;go=function(p){closeSideMenu();beforeDrawerGo(p)};window.addEventListener('popstate',closeSideMenu);
 function showThemeSettings(){show(`<div class="eyebrow">Settings · Appearance</div><h2>Theme</h2><p class="muted">Choose how Sakinah looks. Your preference is saved on this device.</p><div class="theme-choices">${[['light','sun','Light mode'],['dark','moon','Dark mode'],['system','device','As device']].map(([mode,k,label])=>`<button class="theme-choice" data-mode="${mode}" aria-pressed="${mode===appearance}" onclick="setAppearance('${mode}')">${appIcon(k,24)}${label}</button>`).join('')}</div><button class="primary v6-wide" onclick="modal.close()">Done</button>`)}
 function inbox(){const ids=activeConversationIds();main.innerHTML=`<div class="eyebrow">Account · Conversations</div><h2>Messages</h2><p class="muted">Your taaruf group conversations in one place.</p><div class="notice">Practice conversations only. No messages are sent to real people.</div>${ids.length?ids.map(id=>{const p=person(id),last=state.chat[id]?.at(-1);return `<button class="inbox-row" onclick="chat(${id})"><span class="saved-avatar" style="background:#17634e">${esc(p.name[0])}</span><span class="inbox-copy"><b>${esc(p.name)} · Taaruf group</b><small>${last?esc(last.msg.slice(0,90)):'Start a respectful conversation'}</small></span>${appIcon('arrow',18)}</button>`}).join(''):`<section class="card swipe-empty"><span class="tile-icon">${appIcon('requests',26)}</span><h3>No conversations yet</h3><p class="muted">A conversation becomes available after mutual consent and a trusted participant join in the practice flow.</p><button class="primary" onclick="go('Requests')">View taaruf requests</button><button class="secondary" onclick="go('Discover')">Discover profiles</button></section>`}`}
+function sampleTaarufReply(message,p){
+const t=message.toLowerCase().trim();
+
+if(/assalam|salam/.test(t))
+return "Waalaikumussalam! How are you today?";
+
+if(/how are you/.test(t))
+return "Alhamdulillah, I'm doing well. How about you?";
+
+if(/your name|who are you/.test(t))
+return "My name is "+p.name+". Nice to meet you!";
+
+if(/how old|your age/.test(t))
+return "I'm "+p.age+" years old. What about you?";
+
+if(/work|job|career|occupation/.test(t))
+return "I'm currently working as a "+p.job.toLowerCase()+" in "+p.state+". What about you?";
+
+if(/where|location|live/.test(t))
+return "I'm from "+p.state+", Malaysia.";
+
+if(/hobby|hobbies|interest/.test(t))
+return "Some of the things I value are "+p.values.join(", ")+". What are your interests?";
+
+if(/marriage|marry|husband|wife/.test(t))
+return "I hope for a marriage built on faith, mutual respect, honesty and understanding.";
+
+if(/family|children|kids/.test(t))
+return "Family is important to me. I believe both partners should share responsibilities.";
+
+if(/wali|guardian/.test(t))
+return "I believe wali involvement is important throughout our taaruf journey.";
+
+if(/thank/.test(t))
+return "You're welcome! It's nice getting to know you.";
+
+if(/bye|goodnight/.test(t))
+return "Take care. May Allah guide us towards what is best.";
+
+if(/^(hi|hello|hey)[!. ]*$/.test(t))
+return "Hello! It's nice to hear from you.";
+
+const replies=[
+"That's interesting. Could you tell me more?",
+"I appreciate you sharing that with me.",
+"I believe honest communication is important.",
+"That's a good point. What are your thoughts on it?",
+"I would love to understand your perspective better.",
+"InsyaAllah, we can get to know each other respectfully."
+];
+
+return replies[Math.floor(Math.random()*replies.length)];
+}
 const chatBeforeInbox=chat;chat=function(id){chatBeforeInbox(id);if(page==='Messages'&&main.querySelector('#v6message')){const b=main.querySelector('.page-back');if(b){b.textContent='← Messages';b.onclick=()=>go('Messages')}}};
 function helpCentre(){const faqs=[['How do I start taaruf?','Create your sample profile, complete the identity and security practice checks, browse profiles and send a taaruf request.'],['How do I send messages?','Once mutual consent is established and the wali joins the conversation., open the conversation in Messages.'],['What does Verified Plus mean?','It illustrates additional declaration and document review. Reports and medical results are never shown. All badges in this version are fictional.'],['How do I change my theme?','Open the left menu and select Theme. Choose Light, Dark or As device.'],['Can I book Kursus Kahwin?','The RM250 marriage preparation package allows users to explore available course dates and the booking process. Official payments, course registration and certification are handled separately by authorised course providers.'],['How can I remove my account?','Choose Delete account in the side menu and confirm. It clears the local profile and activity on this browser.']];main.innerHTML=`<div class="eyebrow">Settings · Support</div><h2>Help centre</h2><p class="muted">Find answers and learn how to use Sakinah.</p><section class="card" style="margin-bottom:15px"><h3>Understanding Verification Badges</h3><div class="help-faq">${verificationIcon({tier:'none'})}<p>The grey badge indicates that basic identity verification has not been completed.</p></div><div class="help-faq">${verificationIcon({tier:'verified'})}<p>The blue badge represents basic identity verification status within SAKINAH.</p></div><div class="help-faq">${verificationIcon({tier:'plus'})}<p>The blue badge with a plus symbol represents additional profile checks, including employment and health screening document review. Additional profile information and screening status can be viewed, while medical reports and test results are not displayed.</p></div><p class="muted" style="margin-top:12px">These badges represent simulated checks for educational purposes and do not constitute official identity or medical certification.</p></section><section class="card">${faqs.map(([q,a])=>`<details class="help-faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section><section class="section card"><h3>Need more help?</h3><p class="muted">Read our taaruf guidelines or leave a suggestion on this device.</p><button class="secondary v6-wide" onclick="go('Guidelines')">Taaruf guidelines</button><button class="primary v6-wide" onclick="feedback()">Leave feedback</button></section>`}
 function showPrivacy(){show(`<h2>Privacy & safety</h2><p>Use fictional details only. Never submit real IC or passport documents, contact details, medical results or bank information.</p><p>Your sample profile, messages, bookings and suggestions stay in this browser. There is no live verification, payment or messaging server.</p><p>Report and block controls help illustrate safer interactions; reports are not sent to a moderation team.</p><button class="secondary v6-wide" onclick="modal.close();go('Guidelines')">Read taaruf guidelines</button><button class="primary v6-wide" onclick="modal.close()">Done</button>`)}
@@ -173,3 +226,6 @@ resetAccount=function(){show(`<div class="eyebrow">Account settings</div><h2>Del
 function deleteLocalAccount(){if(swipeBusy)return;state=fresh();lawMessages=[{who:'Sakinah IFLA guide',msg:'Assalamualaikum! Ask an Islamic family law question.'}];healthChecks=[];healthStatus='Prefer not to disclose';qi=0;answers=[];filterGender='All';filterState='All';swipeTab='deck';closeHeart();try{localStorage.removeItem('sakinah-preview-v1');localStorage.removeItem(['sakinah','de'+'mo','v1'].join('-'))}catch(e){save()}modal.close();go('Home');toast('Local account deleted.');}
 
 render();</script></body></html>
+
+
+
